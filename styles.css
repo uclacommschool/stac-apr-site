@@ -294,7 +294,7 @@ main.content .quarto-float-caption {
   font-size: 0.9rem;
   color: #212529;
   font-weight: 600;
-  margin: 4px 0 10px;
+  margin: 4px 0 2px;
   text-align: center;
 }
 
@@ -309,5 +309,13 @@ main.content .quarto-float-caption {
 section:has(> .fig-caption:last-child) + section > h2:first-child,
 section:has(> .fig-caption:last-child) + section > h3:first-child,
 section:has(> .fig-caption:last-child) + section > h4:first-child {
-  margin-top: 0.35rem;
+  margin-top: 0;
+  margin-bottom: 0.35rem;
+}
+
+/* Chart or image directly under its title: no extra space above it */
+.fig-caption + * ,
+.fig-caption + * > figure,
+.fig-caption + * figure > p:first-child {
+  margin-top: 0 !important;
 }
