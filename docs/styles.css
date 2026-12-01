@@ -297,3 +297,17 @@ main.content .quarto-float-caption {
   margin: 4px 0 10px;
   text-align: center;
 }
+
+/* Chart title directly followed by its question heading (Reported Improvements):
+   pull the heading up so the title and question read as one unit. Quarto wraps
+   each heading in its own <section>, so the heading is the first child of the
+   section that comes right after the title (or, when the title ends one
+   section, the first heading of the next section). */
+.fig-caption + section > h2:first-child,
+.fig-caption + section > h3:first-child,
+.fig-caption + section > h4:first-child,
+section:has(> .fig-caption:last-child) + section > h2:first-child,
+section:has(> .fig-caption:last-child) + section > h3:first-child,
+section:has(> .fig-caption:last-child) + section > h4:first-child {
+  margin-top: 0.35rem;
+}
