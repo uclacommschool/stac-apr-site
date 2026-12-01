@@ -1,0 +1,684 @@
+---
+title: "School Climate: Reported Improvements"
+format:
+  html:
+    theme:
+      - cosmo
+      - brand
+    css: styles.css
+    toc: false
+aliases:
+  - school-climate-dashboard.html
+---
+
+```{=html}
+<style>
+/* Bigger, black legend text for every Observable Plot chart on this page.
+   Plot renders its color-swatch legend as a separate HTML block (not SVG)
+   with a hardcoded 10px font, so it needs its own override here -- the
+   axis/tick/title font size and color are set per-chart instead, via each
+   Plot.plot()'s `style` option below. */
+[class*="-swatches"] {
+  font-size: 15px !important;
+  color: black !important;
+}
+
+/* Filter row (Cohort/Region/LEA/School + the Total Schools tile): each
+   control only takes the width it needs instead of being stretched into
+   an equal-width grid column, so they sit close together instead of
+   spread across the full page width. Wraps as needed on narrower
+   screens/content columns; the Total Schools tile is pushed to the end
+   of whichever line it lands on (margin-left: auto). */
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  column-gap: 28px;
+  row-gap: 14px;
+  margin-bottom: 1rem;
+}
+.filter-row > .cell {
+  flex: 0 0 auto;
+}
+/* The Total Schools tile (last item) always gets its own line, right-
+   aligned, instead of sharing a line with whichever filter wrapped down
+   next to it -- cleaner than the two fighting over vertical alignment
+   when their heights differ. */
+.filter-row > .cell:last-child {
+  flex: 1 0 100%;
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 6px;
+}
+/* Each Inputs.select renders as its own <form>, and Observable's Inputs
+   library gives that form a built-in ~360px default width (sized for
+   standalone notebook use) with the label and select splitting that
+   width evenly -- that, not the grid layout, was the real source of the
+   big gaps. Override it here so each control is only as wide as its
+   label + its options need. The School list has some long "name (LEA)"
+   entries, so its select gets a max-width with ellipsis truncation in
+   the closed state; the full text still shows when the list is open. */
+.filter-row form {
+  width: auto !important;
+  max-width: none !important;
+}
+.filter-row form label {
+  width: auto !important;
+  margin-right: 8px;
+  white-space: nowrap;
+}
+.filter-row form select {
+  width: auto !important;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Click/tap cues for the bar charts (see withTapTooltip below):
+   pointer cursor + dark outline on the bar under the mouse (desktop),
+   outline kept on the bar that was clicked/tapped, and a details box
+   under each chart that shows a hint until a bar is selected. */
+.tap-chart g[aria-label="bar"] rect {
+  cursor: pointer;
+  transition: stroke-width 0.12s;
+}
+.tap-chart g[aria-label="bar"] rect:hover,
+.tap-chart g[aria-label="bar"] rect.is-selected {
+  stroke: #1b1b1b;
+  stroke-width: 2px;
+}
+/* Let the white % labels pass the mouse through to the bar beneath */
+.tap-chart g[aria-label="text"] text { pointer-events: none; }
+.tap-caption {
+  margin-top: 6px;
+  padding: 6px 10px;
+  background: #f5f7f9;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #27475C;
+  white-space: pre-line;
+}
+.tap-caption.is-hint {
+  color: #5F6973;
+  font-style: italic;
+}
+/* Extra space above a figure label that directly follows another chart
+   (2nd and 4th chart), so consecutive charts read as separate */
+.fig-caption.fig-follows {
+  margin-top: 2.5rem;
+}
+</style>
+<!--
+This page is meant to live in the stac-apr-site repo, next to the other
+.qmd pages (e.g. alongside CBS/cbs-lea.qmd), so it inherits the site's
+brand.yml / styles.css automatically.
+
+DATA: this page no longer reads pre-exported CSVs. The {r} chunk right below
+sources 00-prepare-climate-data.R -- which pulls the raw Qualtrics export
+from Box and cleans it -- and hands the resulting data frames to Observable
+JS via ojs_define(). That means:
+  - 00-prepare-climate-data.R must sit next to this .qmd (or update the
+    source() path below).
+  - Whoever runs `quarto render` / `quarto preview` needs R installed, with
+    the tidyverse/janitor/readxl packages, and needs Box Drive synced (same
+    as running any of the numbered analysis scripts).
+  - There's no manual export/copy step anymore -- the page always renders
+    from a fresh pull of the data.
+  - The published static HTML is unaffected: the data gets baked into the
+    page at render time, so site visitors still get a fully static page
+    with no server and no R dependency on their end.
+
+If you'd rather work from flat CSVs (e.g. for Tableau/Excel), you can still
+run 05-export-for-dashboard.R separately -- it sources the same prep script
+and writes the two CSVs out, but this page doesn't need them.
+
+All filtering, aggregation, and chart rendering below runs client-side via
+Observable JS (OJS) -- no server needed, so this works as static content on
+GitHub Pages just like the rest of the site. The percentage/count logic in
+the OJS cells below was verified in Node against the real exported data
+before this file was written; the layout/rendering itself should still get
+a `quarto preview` check on your end.
+-->
+```
+
+::: hero-banner
+# Are CCSPP schools reporting improvements in school climate?
+:::
+
+## Overview of *School Climate* in Year 4
+
+Creating welcoming, inclusive, and supportive learning environments where students, families, and educators experience a sense of belonging is central to the community schools approach. As part of the Annual Progress Report (APR), CCSPP schools report whether they collect data and track progress on school climate and assess whether their school climate has improved since they began implementing the CCSPP. These data also provide an opportunity to examine the relationship between implementation of the five Capacity-Building Strategies (CBS) and reported improvements in school climate.
+
+Four key findings emerge from the Year 4 APR:
+
+- **Tracking school climate is nearly universal.** Ninety-nine percent of the 2,381 CCSPP schools report collecting data and tracking progress on school climate. Only 28 schools report that they do not.
+- **Most schools report improvements in school climate.** Eighty percent of schools agree that their school climate has improved since they began implementing the CCSPP, with 34% strongly agreeing and 46% somewhat agreeing.
+- **Schools in earlier cohorts report stronger agreement that school climate has improved.** The percentage of schools strongly agreeing that their school climate has improved is highest among Cohort 1 schools (48%), followed by Cohort 2 (39%), Cohort 3 (33%), and Cohort 4 (15%). This pattern suggests a relationship between length of implementation and perceived improvements in school climate.
+- **More advanced implementation of the Capacity-Building Strategies is associated with stronger agreement that school climate has improved.** Across all five CBS, approximately half of schools in the Transforming phase strongly agree that their school climate has improved, compared with approximately one-fifth of schools in the Visioning phase.
+
+## Tracking Progress and Reporting Improvements in School Climate
+
+Across all four cohorts, nearly all CCSPP schools report collecting data and tracking progress on school climate, and a large majority report improvements since beginning CCSPP implementation. However, the strength of agreement that school climate has improved varies across cohorts.
+
+The charts below allow readers to explore these findings across cohorts, regions, local educational agencies (LEAs), and individual schools.
+
+**Instructions:** Select a CCSPP Cohort, Region, Local Educational Agency (LEA), and/or School to filter the charts on this page. Hover over or tap any bar for additional details.
+
+```{r}
+#| echo: false
+#| message: false
+
+source("00-prepare-climate-data.R")
+
+ojs_define(
+  climate_data_bridge = school_climate_long,
+  phase_defs_bridge    = phase_definitions
+)
+```
+
+```{ojs}
+//| echo: false
+data = transpose(climate_data_bridge)
+```
+
+```{ojs}
+//| echo: false
+definitions = transpose(phase_defs_bridge)
+```
+
+```{ojs}
+//| echo: false
+cohortOptions = [...new Set(data.map(d => d.cohort))].sort()
+```
+
+```{ojs}
+//| echo: false
+regionOptions = [...new Set(data.map(d => d.region))].sort()
+```
+
+```{ojs}
+//| echo: false
+leaOptions = [...new Set(data.map(d => d.lea))].sort()
+```
+
+```{ojs}
+//| echo: false
+strategyKeys = [...new Set(data.map(d => d.strategy))]
+```
+
+::: filter-row
+```{ojs}
+//| echo: false
+viewof cohortFilter = Inputs.select(["All", ...cohortOptions], {label: "CCSPP Cohort:"})
+```
+
+```{ojs}
+//| echo: false
+viewof regionFilter = Inputs.select(["All", ...regionOptions], {label: "Region:"})
+```
+
+```{ojs}
+//| echo: false
+viewof leaFilter = Inputs.select(["All", ...leaOptions], {label: "LEA:"})
+```
+
+```{ojs}
+//| echo: false
+// Only offers schools that match the Cohort/Region/LEA filters already
+// picked above, so this list narrows as those are set; changing any of
+// those three resets this dropdown back to "All" (a fresh Inputs.select
+// is created whenever schoolOptions recomputes). Options are keyed by the
+// school's CDS code, not its name -- several schools statewide share the
+// same name (e.g. "Lincoln Elementary" appears in 14 different LEAs), so
+// name alone isn't a safe filter key; the LEA is shown alongside the name
+// to tell same-named schools apart in the list.
+viewof schoolFilter = Inputs.select(["All", ...schoolOptions], {
+  label: "School:",
+  format: d => d === "All" ? "All" : `${d.school_name} (${d.lea})`
+})
+```
+
+```{ojs}
+//| echo: false
+html`<div style="border:1px solid #ddd; border-radius:6px; padding:8px 14px; text-align:center;">
+  <div style="font-size:0.8rem; color:#27475C; font-weight:bold;">Total Schools</div>
+  <div style="font-size:1.8rem; font-weight:bold; color:#005DAA;">${filteredSchools.length}</div>
+</div>`
+```
+:::
+
+```{ojs}
+//| echo: false
+schoolOptions = {
+  const rows = data.filter(d =>
+    (cohortFilter === "All" || d.cohort === cohortFilter) &&
+    (regionFilter === "All" || d.region === regionFilter) &&
+    (leaFilter === "All" || d.lea === leaFilter)
+  );
+  const uniq = new Map();
+  for (const d of rows) {
+    if (!uniq.has(d.cds_code)) {
+      uniq.set(d.cds_code, { cds_code: d.cds_code, school_name: d.school_name, lea: d.lea });
+    }
+  }
+  return Array.from(uniq.values()).sort((a, b) =>
+    a.school_name.localeCompare(b.school_name) || a.lea.localeCompare(b.lea)
+  );
+}
+```
+
+```{ojs}
+//| echo: false
+filteredLong = data.filter(d =>
+  (cohortFilter === "All" || d.cohort === cohortFilter) &&
+  (regionFilter === "All" || d.region === regionFilter) &&
+  (leaFilter === "All" || d.lea === leaFilter) &&
+  (schoolFilter === "All" || d.cds_code === schoolFilter.cds_code)
+)
+```
+
+```{ojs}
+//| echo: false
+// climate fields repeat identically across a school's 5 strategy-rows, so
+// dedupe back to one row per school for anything that isn't strategy-specific
+filteredSchools = filteredLong.filter(d => d.strategy === strategyKeys[0])
+```
+
+```{ojs}
+//| echo: false
+// Every chart below gives each bar segment a native <title> (the text that
+// shows up on mouse hover). That's a hover-only browser feature -- phones
+// and tablets have no hover state, so touch visitors can't reach it at all.
+// This wraps a chart's SVG so tapping (or clicking) a segment shows that
+// same text in a caption box underneath instead, which works by touch and
+// by mouse alike; tapping/clicking outside the chart clears it again.
+// `invalidation` is passed in from the calling cell so the listeners this
+// attaches to `document` get cleaned up whenever that cell re-runs (e.g.
+// when a filter changes and the chart redraws), instead of accumulating.
+function withTapTooltip(svg, invalidation) {
+  const HINT = "Click or tap any bar to see its percentage and number of schools.";
+  const wrapper = document.createElement("div");
+  wrapper.className = "tap-chart";
+  const caption = document.createElement("div");
+  caption.className = "tap-caption";
+  caption.setAttribute("aria-live", "polite");
+  wrapper.appendChild(svg);
+  wrapper.appendChild(caption);
+
+  let selected = null;
+  function showHint() {
+    if (selected) selected.classList.remove("is-selected");
+    selected = null;
+    caption.textContent = HINT;
+    caption.classList.add("is-hint");
+  }
+  showHint();
+
+  function onSvgClick(event) {
+    // Hit-test by coordinates (not event.target.closest) so a tap on the
+    // white percentage label -- which sits on top of, but isn't nested
+    // inside, its bar's <rect> -- still finds the bar underneath it.
+    const hit = document.elementsFromPoint(event.clientX, event.clientY)
+      .find(el => el.tagName === "rect" && el.querySelector("title"));
+    if (hit) {
+      if (selected) selected.classList.remove("is-selected");
+      selected = hit;
+      hit.classList.add("is-selected");
+      caption.textContent = hit.querySelector("title").textContent;
+      caption.classList.remove("is-hint");
+    } else {
+      showHint();
+    }
+  }
+  function onDocClick(event) {
+    if (!wrapper.contains(event.target)) showHint();
+  }
+
+  svg.addEventListener("click", onSvgClick);
+  document.addEventListener("click", onDocClick);
+  invalidation.then(() => {
+    svg.removeEventListener("click", onSvgClick);
+    document.removeEventListener("click", onDocClick);
+  });
+
+  return wrapper;
+}
+```
+
+::: fig-caption
+Percentage of CCSPP schools collecting and tracking progress on school climate, 2025–26.
+:::
+
+### Does your school currently collect data and track progress on school climate?
+
+```{ojs}
+//| echo: false
+q137Agg = {
+  const rows = filteredSchools.filter(d => d.climate_tracks_data);
+  const groups = d3.rollup(rows, v => v.length, d => d.climate_tracks_data);
+  const total = d3.sum(Array.from(groups.values()));
+  return ["Yes", "No"].map(k => ({
+    category: "All Schools", key: k,
+    n: groups.get(k) ?? 0,
+    pct: total > 0 ? (groups.get(k) ?? 0) / total : 0
+  }));
+}
+```
+
+```{ojs}
+//| echo: false
+// Two-point scale: first 2 colors from the shared blue scale (darkest -> lightest)
+q137Color = ({ Yes: "#346FAB", No: "#AACCE9" })
+```
+
+```{ojs}
+//| echo: false
+withTapTooltip(Plot.plot({
+  marginLeft: 20,
+  marginBottom: 50,
+  width: width,
+  height: 150,
+  style: { fontSize: "15px", color: "black" },
+  x: { percent: true, label: "% of Respondents", labelAnchor: "center" },
+  y: { axis: null },
+  color: { domain: ["Yes", "No"], range: ["Yes", "No"].map(k => q137Color[k]), legend: true },
+  marks: [
+    Plot.barX(q137Agg, Plot.stackX({
+      x: "pct", y: "category", fill: "key",
+      title: d => `Tracks school climate data: ${d.key}\n% of Respondents: ${(d.pct * 100).toFixed(0)}%\nn = ${d.n}`
+    })),
+    Plot.text(q137Agg, Plot.stackX({
+      x: "pct", y: "category",
+      text: d => d.pct >= 0.04 ? `${(d.pct * 100).toFixed(0)}%` : "",
+      fill: "white", fontWeight: "bold"
+    })),
+    Plot.ruleX([0])
+  ]
+}), invalidation)
+```
+
+::: {.fig-caption .fig-follows}
+CCSPP schools’ reported improvements in school climate since beginning CCSPP implementation, 2025–26.
+:::
+
+### Our school climate has improved since we started implementing the CCSPP
+
+```{ojs}
+//| echo: false
+q171Order = ["Strongly disagree", "Somewhat disagree", "Neither agree nor disagree", "Somewhat agree", "Strongly agree"]
+```
+
+```{ojs}
+//| echo: false
+q171Key = "climate_improved"
+```
+
+```{ojs}
+//| echo: false
+// Shared blue (-> orange) scale, darkest/bluest = most positive:
+//   75-100% #1F4E79   50-74% #2E75B6   25-49% #9DC3E6   1-24% #F4B183   0% #C55A11
+q171Color = ({
+  "Strongly disagree": "#C55A11",
+  "Somewhat disagree": "#F4B183",
+  "Neither agree nor disagree": "#9DC3E6",
+  "Somewhat agree": "#2E75B6",
+  "Strongly agree": "#1F4E79"
+})
+```
+
+```{ojs}
+//| echo: false
+q171Agg = {
+  const rows = filteredSchools.filter(d => d[q171Key]);
+  const groups = d3.rollup(rows, v => v.length, d => d[q171Key]);
+  const total = d3.sum(Array.from(groups.values()));
+  return q171Order.map(k => ({
+    category: "All Schools", key: k,
+    n: groups.get(k) ?? 0,
+    pct: total > 0 ? (groups.get(k) ?? 0) / total : 0
+  }));
+}
+```
+
+```{ojs}
+//| echo: false
+withTapTooltip(Plot.plot({
+  marginLeft: 20,
+  marginBottom: 50,
+  width: width,
+  height: 150,
+  style: { fontSize: "15px", color: "black" },
+  x: { percent: true, label: "% of Respondents", labelAnchor: "center" },
+  y: { axis: null },
+  color: { domain: q171Order, range: q171Order.map(k => q171Color[k]), legend: true },
+  marks: [
+    Plot.barX(q171Agg, Plot.stackX({
+      x: "pct", y: "category", fill: "key",
+      title: d => `Our school climate has improved: ${d.key}\n% of Respondents: ${(d.pct * 100).toFixed(0)}%\nn = ${d.n}`
+    })),
+    Plot.text(q171Agg, Plot.stackX({
+      x: "pct", y: "category",
+      text: d => d.pct >= 0.04 ? `${(d.pct * 100).toFixed(0)}%` : "",
+      fill: "white", fontWeight: "bold"
+    })),
+    Plot.ruleX([0])
+  ]
+}), invalidation)
+```
+
+## Understanding Differences Across Cohorts
+
+### All Schools
+
+Across all four cohorts, 80% of CCSPP schools agree that their school climate has improved since they began implementing the CCSPP, with 46% somewhat agreeing and 34% strongly agreeing. Another 13% neither agree nor disagree, and 7% disagree, including 5% who strongly disagree and 2% who somewhat disagree. Although a large majority of schools report improvements, the strength of agreement varies considerably across cohorts.
+
+### Cohort 1
+
+In their fourth year of implementation, Cohort 1 schools report the strongest agreement that their school climate has improved. Eighty-five percent agree, including nearly half (48%) who strongly agree—the highest percentage across all four cohorts. Only 6% neither agree nor disagree. At the same time, 8% strongly disagree, also the highest percentage across cohorts, highlighting variation in schools’ experiences even among those further along in implementation.
+
+### Cohort 2
+
+In their third year of implementation, 83% of Cohort 2 schools agree that their school climate has improved, with 44% somewhat agreeing and 39% strongly agreeing. Although nearly all Cohort 2 schools collect and track school climate data (98%), this cohort reports the lowest rate of data collection and the highest percentage of schools disagreeing that school climate has improved (10%).
+
+### Cohort 3
+
+In their second year of implementation, 85% of Cohort 3 schools agree that their school climate has improved, matching Cohort 1 in overall agreement. However, a larger share somewhat agree (52%) than strongly agree (33%). Cohort 3 also reports the lowest percentage of schools disagreeing that their school climate has improved (6%).
+
+### Cohort 4
+
+In their first year of implementation, 99% of Cohort 4 schools report collecting and tracking school climate data. Fifty-eight percent agree that their school climate has improved, including 15% who strongly agree. More than one-third (36%) neither agree nor disagree—four to six times the rate of other cohorts. Only 7% disagree. The relatively large share of neutral responses is a distinguishing feature of this cohort.
+
+*Note: These findings reflect schools’ self-reported perceptions of improvements in school climate. Comparisons across cohorts reflect differences in reported perceptions in 2025–26 rather than changes within individual schools over time.*
+
+## How Does Implementation of the Capacity-Building Strategies Relate to School Climate?
+
+The Year 4 APR provides an opportunity to examine the relationship between schools’ self-assessed phases of growth across the five Capacity-Building Strategies and their reported improvements in school climate.
+
+Across all five strategies, schools in the Visioning, Engaging, and Transforming phases report similarly high rates of school climate data collection (98–99%). However, more pronounced differences emerge when examining schools’ assessments of improvements in school climate.
+
+**Instructions:** Select a Capacity-Building Strategy to update the two charts below.
+
+```{ojs}
+//| echo: false
+// "Null" (schools with no phase-of-growth response for the selected strategy)
+// is intentionally left out, so it gets no row in either chart below.
+phaseOrder = ["Visioning", "Engaging", "Transforming"]
+```
+
+```{ojs}
+//| echo: false
+viewof cbsStrategyFilter = Inputs.select(strategyKeys, { label: "CBS Strategy:", value: strategyKeys[0] })
+```
+
+```{ojs}
+//| echo: false
+cbsScopedLong = filteredLong.filter(d => d.strategy === cbsStrategyFilter)
+```
+
+::: fig-caption
+School climate data collection by Capacity-Building Strategy and phase of growth, 2025–26.
+:::
+
+### Does your school currently collect data and track progress on school climate?
+
+```{ojs}
+//| echo: false
+// Same 2-blue scale used for the Yes/No chart above, kept as its own copy
+// here so this section doesn't depend on a cell defined earlier in the page.
+cbsTrackColor = ({ Yes: "#346FAB", No: "#AACCE9" })
+```
+
+```{ojs}
+//| echo: false
+cbsTrackAgg = {
+  const rows = cbsScopedLong.filter(d => d.climate_tracks_data);
+  const groups = d3.rollup(rows, v => v.length, d => d.phase, d => d.climate_tracks_data);
+  const result = [];
+  for (const phase of phaseOrder) {
+    const respMap = groups.get(phase) ?? new Map();
+    const total = d3.sum(Array.from(respMap.values()));
+    for (const response of ["Yes", "No"]) {
+      const n = respMap.get(response) ?? 0;
+      const pct = total > 0 ? n / total : 0;
+      result.push({ phase, response, n, total, pct });
+    }
+  }
+  return result;
+}
+```
+
+```{ojs}
+//| echo: false
+withTapTooltip(Plot.plot({
+  marginLeft: 120,
+  marginBottom: 50,
+  width: width,
+  height: 210,
+  style: { fontSize: "15px", color: "black" },
+  x: { percent: true, label: "% of Respondents", labelAnchor: "center" },
+  y: { label: null, domain: phaseOrder },
+  color: { domain: ["Yes", "No"], range: ["Yes", "No"].map(k => cbsTrackColor[k]), legend: true },
+  marks: [
+    Plot.barX(cbsTrackAgg, Plot.stackX({
+      x: "pct", y: "phase", fill: "response",
+      title: d => `${cbsStrategyFilter}\n` +
+                   `Phase of Growth and Development: ${d.phase}\n` +
+                   `Tracks school climate data: ${d.response}\n` +
+                   `% of Respondents: ${(d.pct * 100).toFixed(0)}%\nn = ${d.n}`
+    })),
+    Plot.text(cbsTrackAgg, Plot.stackX({
+      x: "pct", y: "phase",
+      text: d => d.pct >= 0.06 ? `${(d.pct * 100).toFixed(0)}%` : "",
+      fill: "white", fontWeight: "bold"
+    })),
+    Plot.ruleX([0])
+  ]
+}), invalidation)
+```
+
+::: {.fig-caption .fig-follows}
+Reported improvements in school climate by Capacity-Building Strategy and phase of growth, 2025–26.
+:::
+
+### Our school climate has improved since we started implementing the CCSPP
+
+```{ojs}
+//| echo: false
+cbsResponseOrder = ["Strongly disagree", "Somewhat disagree", "Neither agree nor disagree", "Somewhat agree", "Strongly agree"]
+```
+
+```{ojs}
+//| echo: false
+// Same 5-point scale used for the "Our school climate has improved" chart
+// above, kept as its own copy here so this section doesn't depend on a cell
+// defined earlier in the page.
+cbsClimateColor = ({
+  "Strongly disagree": "#C55A11",
+  "Somewhat disagree": "#F4B183",
+  "Neither agree nor disagree": "#9DC3E6",
+  "Somewhat agree": "#2E75B6",
+  "Strongly agree": "#1F4E79"
+})
+```
+
+```{ojs}
+//| echo: false
+cbsClimateAgg = {
+  const rows = cbsScopedLong.filter(d => d.climate_improved);
+  const groups = d3.rollup(rows, v => v.length, d => d.phase, d => d.climate_improved);
+  const result = [];
+  for (const phase of phaseOrder) {
+    const respMap = groups.get(phase) ?? new Map();
+    const total = d3.sum(Array.from(respMap.values()));
+    for (const response of cbsResponseOrder) {
+      const n = respMap.get(response) ?? 0;
+      const pct = total > 0 ? n / total : 0;
+      result.push({ phase, response, n, total, pct });
+    }
+  }
+  return result;
+}
+```
+
+```{ojs}
+//| echo: false
+withTapTooltip(Plot.plot({
+  marginLeft: 120,
+  marginBottom: 50,
+  width: width,
+  height: 210,
+  style: { fontSize: "15px", color: "black" },
+  x: { percent: true, label: "% of Respondents", labelAnchor: "center" },
+  y: { label: null, domain: phaseOrder },
+  color: { domain: cbsResponseOrder, range: cbsResponseOrder.map(k => cbsClimateColor[k]), legend: true },
+  marks: [
+    Plot.barX(cbsClimateAgg, Plot.stackX({
+      x: "pct", y: "phase", fill: "response",
+      title: d => `${cbsStrategyFilter}\n` +
+                   `Phase of Growth and Development: ${d.phase}\n` +
+                   `Our school climate has improved: ${d.response}\n` +
+                   `% of Respondents: ${(d.pct * 100).toFixed(0)}%\nn = ${d.n}`
+    })),
+    Plot.text(cbsClimateAgg, Plot.stackX({
+      x: "pct", y: "phase",
+      text: d => d.pct >= 0.06 ? `${(d.pct * 100).toFixed(0)}%` : "",
+      fill: "white", fontWeight: "bold"
+    })),
+    Plot.ruleX([0])
+  ]
+}), invalidation)
+```
+
+## Understanding Differences Across the Capacity-Building Strategies
+
+### Overview
+
+Across all five Capacity-Building Strategies, schools in more advanced phases of growth are substantially more likely to strongly agree that their school climate has improved. Approximately one-fifth of schools in the Visioning phase strongly agree, compared with approximately half of schools in the Transforming phase. Neutral responses also decline considerably across phases, from approximately 23–30% among schools in Visioning to approximately 5–6% among schools in Transforming.
+
+At the same time, strong disagreement is more common among schools in the Transforming phase (approximately 10%) than among schools in the Visioning phase (approximately 2%). Although most schools in more advanced phases report positive changes, these findings highlight variation in schools’ experiences.
+
+### Shared Commitment, Understanding, and Priorities
+
+Among schools in the Visioning phase, 30% neither agree nor disagree that their school climate has improved, and only 19% strongly agree. In contrast, 85% of schools in the Engaging phase and 84% in the Transforming phase agree that their school climate has improved. Half of schools in the Transforming phase strongly agree. The most pronounced differences across phases are in the strength of agreement and the declining share of neutral responses.
+
+### Centering Community-Based Learning
+
+Strong agreement that school climate has improved is substantially higher across successive phases of growth: 21% among schools in Visioning, 40% in Engaging, and 52% in Transforming. Neutral responses are also less common among schools in Transforming (6%) than among schools in Visioning (23%). However, 10% of schools in the Transforming phase strongly disagree that their school climate has improved.
+
+### Collaborative Leadership
+
+Collaborative Leadership exhibits the largest difference in strong agreement between schools in the Visioning and Transforming phases. Only 69% of schools in Visioning agree that their school climate has improved, including 21% who strongly agree. Strong agreement is higher among schools in Engaging (35%) and Transforming (54%). The latter is the highest percentage of strong agreement across all five strategies. At the same time, 11% of schools in the Transforming phase strongly disagree, illustrating variation in reported experiences.
+
+### Sustaining Staff and Resources
+
+Strong agreement that school climate has improved is higher among schools in more advanced phases of growth, ranging from 21% in Visioning to 37% in Engaging and 48% in Transforming. Neutral responses decline from 26% among schools in Visioning to 6% among schools in Transforming. Overall agreement is similar among schools in the Engaging (84%) and Transforming (83%) phases, indicating that the most notable difference between these two groups is the strength of agreement.
+
+### Strategic Community Partnerships
+
+Strategic Community Partnerships has the largest number of schools in the Transforming phase (514). Among these schools, approximately 84% agree that their school climate has improved. Strong agreement is considerably higher among schools in Transforming (47%) than among those in Visioning (19%), while 30% of schools in Visioning neither agree nor disagree. Schools in the Transforming phase also report the lowest percentage of strong disagreement (9%) among the five strategies’ Transforming groups.
+
+*Note: These findings reflect associations between schools’ self-assessed phases of growth and reported improvements in school climate. Differences may partly reflect cohort membership, as schools in earlier years of implementation are more likely to be in the Visioning phase. These comparisons do not establish changes within individual schools over time or a causal relationship between CBS implementation and improvements in school climate. Schools without a reported phase of growth (two to eight schools per strategy) are not interpreted.*
+
+To learn more about the nature of the improvements schools report, explore [School Climate: Understanding Improvements](school-climate-understanding-improvements.qmd).

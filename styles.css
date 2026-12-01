@@ -220,3 +220,80 @@ details summary {
 .hero-banner h2 {
   border-bottom: none !important;
 }
+
+/* ------------------------------------------------------------
+   Page headings -- consistent across all pages
+   (modeled on the home page and the Goals & Actions draft)
+   - Title block (blue band): question in dark gray, subtitle in gray
+   - Section headings: navy #104B84, bold, no underline rule
+   ------------------------------------------------------------ */
+:root {
+  --heading-navy: #104B84;
+  --heading-dark: #343a40;
+  --subtitle-gray: #5F6973;
+}
+
+/* Section headings in the page body */
+main.content h2 {
+  color: var(--heading-navy);
+  font-weight: 700;
+  font-size: 1.35rem;
+  border-bottom: none;
+  padding-bottom: 0;
+  margin-top: 2rem;
+}
+main.content h3 {
+  color: var(--heading-navy);
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+main.content h4 {
+  color: var(--heading-navy);
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+/* Title block: page question + subtitle */
+main.content .hero-banner h1 {
+  color: var(--heading-dark);
+  font-weight: 700;
+}
+main.content .hero-banner h2,
+main.content .hero-banner .hero-subtitle {
+  color: var(--subtitle-gray);
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-top: 0.25rem;
+}
+
+/* Side column (e.g., "Resources"): headings in black, not navy */
+main.content .column-margin h2,
+main.content .column-margin h3,
+main.content .column-margin h4 {
+  color: #000000;
+}
+
+/* Figure and table titles (Quarto captions): darker and semi-bold */
+main.content figcaption,
+main.content .quarto-float-caption {
+  color: #212529;
+  font-weight: 600;
+}
+
+/* Short note under a figure (e.g., Figure 1 on Understanding Improvements) */
+.fig-note {
+  text-align: center;
+  font-style: italic;
+  font-size: 0.875rem;
+  color: #5F6973;
+  margin: -0.5rem 0 1.25rem;
+}
+
+/* Chart and table titles (unnumbered, centered), used on all report pages */
+.fig-caption {
+  font-size: 0.9rem;
+  color: #212529;
+  font-weight: 600;
+  margin: 4px 0 10px;
+  text-align: center;
+}
