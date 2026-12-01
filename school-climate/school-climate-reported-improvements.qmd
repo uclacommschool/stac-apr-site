@@ -400,7 +400,7 @@ withTapTooltip(Plot.plot({
 ```
 
 ::: {.fig-caption .fig-follows}
-CCSPP schools’ reported improvements in school climate since CCSPP implementation, 2025–26.
+CCSPP schools’ improvements in school climate since CCSPP implementation, 2025–26.
 :::
 
 ### Our school climate has improved since we started implementing the CCSPP

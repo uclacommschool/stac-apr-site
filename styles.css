@@ -297,6 +297,10 @@ main.content .quarto-float-caption {
   margin: 4px 0 2px;
   text-align: center;
 }
+/* Quarto wraps the title text in a <p>; drop its default bottom margin */
+.fig-caption > p {
+  margin: 0;
+}
 
 /* Chart title directly followed by its question heading (Reported Improvements):
    pull the heading up so the title and question read as one unit. Quarto wraps
