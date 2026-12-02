@@ -104,11 +104,6 @@ aliases:
   color: #5F6973;
   font-style: italic;
 }
-/* Extra space above a figure label that directly follows another chart
-   (2nd and 4th chart), so consecutive charts read as separate */
-.fig-caption.fig-follows {
-  margin-top: 2.5rem;
-}
 </style>
 <!--
 This page is meant to live in the stac-apr-site repo, next to the other
@@ -160,9 +155,11 @@ Four key findings emerge from the Year 4 APR:
 
 ## Tracking Progress and Reporting Improvements in School Climate
 
-Across all four cohorts, nearly all CCSPP schools report collecting data and tracking progress on school climate, and a large majority report improvements since beginning CCSPP implementation. However, the strength of agreement that school climate has improved varies across cohorts.
+Nearly all CCSPP schools (99%) report collecting data and tracking progress on school climate, and this rate is consistent across cohorts and regions (at least 97% in each). A large majority of schools (80%) also report that their school climate has improved since beginning CCSPP implementation.
 
-The charts below allow readers to explore these findings across cohorts, regions, local educational agencies (LEAs), and individual schools.
+Agreement that school climate has improved is similar among Cohorts 1–3 (83–85%) but lower among Cohort 4 schools (58%), which are in their first year of implementation and more often neither agree nor disagree (36%, compared with 6–9% in other cohorts). Strong agreement is highest among Cohort 1 schools (48%) and declines with each later cohort, to 15% in Cohort 4.
+
+The chart below allows readers to explore reported improvements across cohorts, regions, local educational agencies (LEAs), and individual schools.
 
 **Instructions:** Select a CCSPP Cohort, Region, Local Educational Agency (LEA), and/or School to filter the charts on this page. Hover over or tap any bar for additional details.
 
@@ -348,58 +345,6 @@ function withTapTooltip(svg, invalidation) {
 ```
 
 ::: fig-caption
-Percentage of CCSPP schools collecting and tracking progress on school climate, 2025–26.
-:::
-
-### Does your school currently collect data and track progress on school climate?
-
-```{ojs}
-//| echo: false
-q137Agg = {
-  const rows = filteredSchools.filter(d => d.climate_tracks_data);
-  const groups = d3.rollup(rows, v => v.length, d => d.climate_tracks_data);
-  const total = d3.sum(Array.from(groups.values()));
-  return ["Yes", "No"].map(k => ({
-    category: "All Schools", key: k,
-    n: groups.get(k) ?? 0,
-    pct: total > 0 ? (groups.get(k) ?? 0) / total : 0
-  }));
-}
-```
-
-```{ojs}
-//| echo: false
-// Two-point scale: first 2 colors from the shared blue scale (darkest -> lightest)
-q137Color = ({ Yes: "#346FAB", No: "#AACCE9" })
-```
-
-```{ojs}
-//| echo: false
-withTapTooltip(Plot.plot({
-  marginLeft: 20,
-  marginBottom: 50,
-  width: width,
-  height: 150,
-  style: { fontSize: "15px", color: "black" },
-  x: { percent: true, label: "% of Respondents", labelAnchor: "center" },
-  y: { axis: null },
-  color: { domain: ["Yes", "No"], range: ["Yes", "No"].map(k => q137Color[k]), legend: true },
-  marks: [
-    Plot.barX(q137Agg, Plot.stackX({
-      x: "pct", y: "category", fill: "key",
-      title: d => `Tracks school climate data: ${d.key}\n% of Respondents: ${(d.pct * 100).toFixed(0)}%\nn = ${d.n}`
-    })),
-    Plot.text(q137Agg, Plot.stackX({
-      x: "pct", y: "category",
-      text: d => d.pct >= 0.04 ? `${(d.pct * 100).toFixed(0)}%` : "",
-      fill: "white", fontWeight: "bold"
-    })),
-    Plot.ruleX([0])
-  ]
-}), invalidation)
-```
-
-::: {.fig-caption .fig-follows}
 CCSPP schools’ improvements in school climate since CCSPP implementation, 2025–26.
 :::
 
@@ -468,37 +413,13 @@ withTapTooltip(Plot.plot({
 }), invalidation)
 ```
 
-## Understanding Differences Across Cohorts
-
-### All Schools
-
-Across all four cohorts, 80% of CCSPP schools agree that their school climate has improved since they began implementing the CCSPP, with 46% somewhat agreeing and 34% strongly agreeing. Another 13% neither agree nor disagree, and 7% disagree, including 5% who strongly disagree and 2% who somewhat disagree. Although a large majority of schools report improvements, the strength of agreement varies considerably across cohorts.
-
-### Cohort 1
-
-In their fourth year of implementation, Cohort 1 schools report the strongest agreement that their school climate has improved. Eighty-five percent agree, including nearly half (48%) who strongly agree—the highest percentage across all four cohorts. Only 6% neither agree nor disagree. At the same time, 8% strongly disagree, also the highest percentage across cohorts, highlighting variation in schools’ experiences even among those further along in implementation.
-
-### Cohort 2
-
-In their third year of implementation, 83% of Cohort 2 schools agree that their school climate has improved, with 44% somewhat agreeing and 39% strongly agreeing. Although nearly all Cohort 2 schools collect and track school climate data (98%), this cohort reports the lowest rate of data collection and the highest percentage of schools disagreeing that school climate has improved (10%).
-
-### Cohort 3
-
-In their second year of implementation, 85% of Cohort 3 schools agree that their school climate has improved, matching Cohort 1 in overall agreement. However, a larger share somewhat agree (52%) than strongly agree (33%). Cohort 3 also reports the lowest percentage of schools disagreeing that their school climate has improved (6%).
-
-### Cohort 4
-
-In their first year of implementation, 99% of Cohort 4 schools report collecting and tracking school climate data. Fifty-eight percent agree that their school climate has improved, including 15% who strongly agree. More than one-third (36%) neither agree nor disagree—four to six times the rate of other cohorts. Only 7% disagree. The relatively large share of neutral responses is a distinguishing feature of this cohort.
-
-*Note: These findings reflect schools’ self-reported perceptions of improvements in school climate. Comparisons across cohorts reflect differences in reported perceptions in 2025–26 rather than changes within individual schools over time.*
-
 ## How Does Implementation of the Capacity-Building Strategies Relate to School Climate?
 
 The Year 4 APR provides an opportunity to examine the relationship between schools’ self-assessed phases of growth across the five Capacity-Building Strategies and their reported improvements in school climate.
 
 Across all five strategies, schools in the Visioning, Engaging, and Transforming phases report similarly high rates of school climate data collection (98–99%). However, more pronounced differences emerge when examining schools’ assessments of improvements in school climate.
 
-**Instructions:** Select a Capacity-Building Strategy to update the two charts below.
+**Instructions:** Select a Capacity-Building Strategy to update the chart below.
 
 ```{ojs}
 //| echo: false
@@ -518,67 +439,6 @@ cbsScopedLong = filteredLong.filter(d => d.strategy === cbsStrategyFilter)
 ```
 
 ::: fig-caption
-School climate data collection by Capacity-Building Strategy and phase of growth, 2025–26.
-:::
-
-### Does your school currently collect data and track progress on school climate?
-
-```{ojs}
-//| echo: false
-// Same 2-blue scale used for the Yes/No chart above, kept as its own copy
-// here so this section doesn't depend on a cell defined earlier in the page.
-cbsTrackColor = ({ Yes: "#346FAB", No: "#AACCE9" })
-```
-
-```{ojs}
-//| echo: false
-cbsTrackAgg = {
-  const rows = cbsScopedLong.filter(d => d.climate_tracks_data);
-  const groups = d3.rollup(rows, v => v.length, d => d.phase, d => d.climate_tracks_data);
-  const result = [];
-  for (const phase of phaseOrder) {
-    const respMap = groups.get(phase) ?? new Map();
-    const total = d3.sum(Array.from(respMap.values()));
-    for (const response of ["Yes", "No"]) {
-      const n = respMap.get(response) ?? 0;
-      const pct = total > 0 ? n / total : 0;
-      result.push({ phase, response, n, total, pct });
-    }
-  }
-  return result;
-}
-```
-
-```{ojs}
-//| echo: false
-withTapTooltip(Plot.plot({
-  marginLeft: 120,
-  marginBottom: 50,
-  width: width,
-  height: 210,
-  style: { fontSize: "15px", color: "black" },
-  x: { percent: true, label: "% of Respondents", labelAnchor: "center" },
-  y: { label: null, domain: phaseOrder },
-  color: { domain: ["Yes", "No"], range: ["Yes", "No"].map(k => cbsTrackColor[k]), legend: true },
-  marks: [
-    Plot.barX(cbsTrackAgg, Plot.stackX({
-      x: "pct", y: "phase", fill: "response",
-      title: d => `${cbsStrategyFilter}\n` +
-                   `Phase of Growth and Development: ${d.phase}\n` +
-                   `Tracks school climate data: ${d.response}\n` +
-                   `% of Respondents: ${(d.pct * 100).toFixed(0)}%\nn = ${d.n}`
-    })),
-    Plot.text(cbsTrackAgg, Plot.stackX({
-      x: "pct", y: "phase",
-      text: d => d.pct >= 0.06 ? `${(d.pct * 100).toFixed(0)}%` : "",
-      fill: "white", fontWeight: "bold"
-    })),
-    Plot.ruleX([0])
-  ]
-}), invalidation)
-```
-
-::: {.fig-caption .fig-follows}
 Improvements in school climate by Capacity-Building Strategy and phase of growth, 2025–26.
 :::
 

@@ -457,19 +457,7 @@ answered_by_cohort %>%
   kable(align = "lrrrrr")
 ```
 
-As the chart below illustrates, the themes emerging from schools’ written responses are broadly similar across cohorts, with family engagement, belonging, and relationships consistently prominent.
-
-::: fig-caption
-Percentage of written responses referencing each school climate theme, by cohort, 2025–26.
-:::
-
-```{r}
-#| label: cohort-chart
-#| fig-width: 7
-#| fig-height: 6
-#| fig-alt: "Heatmap of themes by cohort. Themes are similar across cohorts; Cohort 4 mentions family engagement, relationships and basic needs more, and SEL less."
-theme_heatmap(theme_by_cohort, "cohort")
-```
+The themes emerging from schools’ written responses are broadly similar across cohorts, with family engagement, belonging, and relationships consistently prominent in every cohort.
 
 Some notable differences emerge between the earliest and most recent cohorts. Cohort 4 respondents are more likely than Cohort 1 respondents to reference basic needs and integrated services (62% compared with 48%), relationships and trust (75% compared with 66%), and family engagement (88% compared with 78%).
 
